@@ -38,9 +38,9 @@ export const LAYERS: Record<string, Key[]> = {
     null, null, null, null, null, null,
   ],
   MOUSE: [
-    none, none, none, none, none, k("Scr↑", "wh-up"), k("Scr←", "wh-left"), k("↑", "ms-up"), k("Scr→", "wh-right"), none,
+    none, none, none, none, none, k("Scr↓", "wh-down"), k("Scr←", "wh-left"), k("↑", "ms-up"), k("Scr→", "wh-right"), none,
     k("Slow", "ms-slow", "hold"), k("Mid", "btn3", "click"), k("Right", "btn2", "click"), k("Left", "btn1", "click"), none,
-    k("Scr↓", "wh-down"), k("←", "ms-left"), k("↓", "ms-down"), k("→", "ms-right"), none,
+    k("Scr↑", "wh-up"), k("←", "ms-left"), k("↓", "ms-down"), k("→", "ms-right"), none,
     k("⇧", "ms-shift"), k("⌥", "ms-alt"), k("⌃", "ms-ctrl"), none, none, none, none, none, none, none,
     null, k("Right", "btn2", "click"), k("Left", "btn1", "click"), none, none, null,
   ],

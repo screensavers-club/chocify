@@ -150,7 +150,7 @@ export function parse(query: string): Plan | string | null {
   if (keys.length > 1 && KEY_ALIASES[keys.join(" ").toLowerCase()]) keys.splice(0, keys.length, keys.join(" "));
   if (keys.length === 1 && keys[0].toLowerCase() === "mouse") {
     return { title: "Mouse layer", layer: "MOUSE", steps: [{ act: "hold", layer: "BASE", idx: POS.mouse, label: "⌫ (hold)", why: `mouse layer · ${where(POS.mouse)}` }],
-      notes: ["Right hand: I J K L move, Y H scroll up/down, U O scroll sideways. Left hand: F left click, D right click, S middle click, hold A to move slowly."], holds: [POS.mouse], taps: [] };
+      notes: ["Right hand: I J K L move, Y H scroll down/up, U O scroll sideways. Left hand: F left click, D right click, S middle click, hold A to move slowly."], holds: [POS.mouse], taps: [] };
   }
   if (keys.length > 1) return `One key at a time: got ${keys.join(", ")}. For a combo, list modifiers then one key, e.g. "cmd shift a".`;
   return planCombo(mods, keys[0] ?? null);

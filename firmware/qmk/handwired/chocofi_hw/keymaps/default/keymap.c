@@ -51,8 +51,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // Hold the right dotted thumb. Right hand moves and scrolls (same shape as the NAV arrows),
     // left hand clicks. Hold A for slow, precise movement. Cmd thumb still works for Cmd-click.
     [MOUSE] = LAYOUT_split_3x5_3(
-        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,           MS_WHLU, MS_WHLL, MS_UP,   MS_WHLR, XXXXXXX,
-        MS_ACL0, MS_BTN3, MS_BTN2, MS_BTN1, XXXXXXX,           MS_WHLD, MS_LEFT, MS_DOWN, MS_RGHT, XXXXXXX,
+        XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,           MS_WHLD, MS_WHLL, MS_UP,   MS_WHLR, XXXXXXX,
+        MS_ACL0, MS_BTN3, MS_BTN2, MS_BTN1, XXXXXXX,           MS_WHLU, MS_LEFT, MS_DOWN, MS_RGHT, XXXXXXX,
         KC_LSFT, KC_LALT, KC_LCTL, XXXXXXX, XXXXXXX,           XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                           _______, MS_BTN2, MS_BTN1,           XXXXXXX, XXXXXXX, _______
     )
