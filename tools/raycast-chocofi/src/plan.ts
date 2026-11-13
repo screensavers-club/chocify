@@ -65,9 +65,10 @@ export function planCombo(mods: Set<Mod>, keyTok: string | null): Plan | string 
     for (const m of mods) {
       if (m === "cmd") { steps.push({ act: "hold", layer: "BASE", idx: POS.cmdThumb, label: "⌘ Cmd", why: where(POS.cmdThumb) }); holds.push(POS.cmdThumb); }
       if (m === "shift") { steps.push({ act: "hold", layer: "BASE", idx: POS.shiftSlash, label: "/ or Z", why: "hold either pinky key for Shift" }); holds.push(POS.shiftSlash, POS.shiftZ); }
-      if (m === "alt" || m === "ctrl") { steps.push({ act: "hold", layer: "BASE", idx: POS.nav, label: "NAV", why: where(POS.nav) }); steps.push({ act: "tap", layer: "NAV", idx: OS_POS[m], label: lab("NAV", OS_POS[m]), why: "one-shot: applies to the next key" }); holds.push(POS.nav); }
+      if (m === "ctrl") { steps.push({ act: "hold", layer: "BASE", idx: POS.ctrlSemi, label: "A or ;", why: "hold the letter on the other hand from your key" }); holds.push(POS.ctrlA, POS.ctrlSemi); }
+      if (m === "alt") { steps.push({ act: "hold", layer: "BASE", idx: POS.altDot, label: "X or .", why: "hold the letter on the other hand from your key" }); holds.push(POS.altX, POS.altDot); }
     }
-    return { title, layer: mods.has("alt") || mods.has("ctrl") ? "NAV" : "BASE", steps, notes, holds, taps: [] };
+    return { title, layer: "BASE", steps, notes, holds, taps: [] };
   }
 
   const r = resolveKey(keyTok);
@@ -102,9 +103,12 @@ export function planCombo(mods: Set<Mod>, keyTok: string | null): Plan | string 
     hold("BASE", POS.nav, "NAV", where(POS.nav));
     if (mods.size) notes.push("Modifiers don't combine with ADJUST keys.");
   } else {
-    // BASE or SYM key. Ctrl and Option exist only as one-shots on NAV, and on SYM the Cmd thumb
-    // shares a thumb with SYM, so those go through the one-shot route first.
-    const oneShot = (["cmd", "alt", "ctrl"] as Mod[]).filter((m) => mods.has(m) && (m !== "cmd" || L === "SYM"));
+    // BASE or SYM key. Ctrl and Option are held on the letter keys of the other hand (A ; for Ctrl,
+    // X . for Option), since same-hand holds type the letter instead. Ctrl + Shift would put both
+    // on one pinky, so that combo uses the NAV one-shots. On SYM the Cmd thumb shares a thumb with
+    // SYM, so Cmd goes through the one-shot route there.
+    const homeMods = !(mods.has("ctrl") && mods.has("shift"));
+    const oneShot = (["cmd", "alt", "ctrl"] as Mod[]).filter((m) => mods.has(m) && (m === "cmd" ? L === "SYM" : !homeMods));
     const needOS = oneShot.length > 0;
     if (needOS) {
       if (mods.has("shift")) oneShot.push("shift");
@@ -114,11 +118,18 @@ export function planCombo(mods: Set<Mod>, keyTok: string | null): Plan | string 
       holds.splice(holds.indexOf(POS.nav), 1);
     }
     if (mods.has("cmd") && L === "BASE") hold("BASE", POS.cmdThumb, "⌘ Cmd", where(POS.cmdThumb));
+    if (homeMods) {
+      const right = isRight(loc.idx);
+      if (mods.has("ctrl")) { const i = right ? POS.ctrlA : POS.ctrlSemi; hold("BASE", i, right ? "A" : ";", `Ctrl · ${where(i)}`); }
+      if (mods.has("alt")) { const i = right ? POS.altX : POS.altDot; hold("BASE", i, right ? "X" : ".", `Option · ${where(i)}`); }
+      if (mods.has("ctrl") || mods.has("alt")) notes.push("Pause a beat after typing before holding the Ctrl/Option letter; mid-word it just types.");
+    }
     if (L === "SYM") hold("BASE", POS.sym, "SYM", where(POS.sym));
     if (mods.has("shift") && !(needOS)) shiftHold();
   }
   tap(L, loc.idx, lab(L, loc.idx), where(loc.idx));
-  if (r.id === "z" || r.id === "/") notes.push(`Tap ${r.id.toUpperCase()} quickly: held, it becomes Shift.`);
+  const HOLD_MOD: Record<string, string> = { z: "Shift", "/": "Shift", a: "Ctrl", ";": "Ctrl", x: "Option", ".": "Option" };
+  if (L === "BASE" && HOLD_MOD[r.id]) notes.push(`Tap ${r.id.toUpperCase()} quickly: held, it becomes ${HOLD_MOD[r.id]}.`);
   return { title, layer: L, steps, notes, holds, taps: [loc.idx] };
 }
 

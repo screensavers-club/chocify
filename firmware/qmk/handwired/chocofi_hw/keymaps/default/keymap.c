@@ -9,6 +9,13 @@ enum custom_keycodes { SIG_TOG = SAFE_RANGE };   // ADJUST + I: toggle iPad sign
 // Right dotted thumb: tap for Backspace, hold for the MOUSE layer
 #define BSP_MS LT(MOUSE, KC_BSPC)
 
+// Hold-for-mod letters: A and ; are Ctrl, X and . are Option (Alt). Tap types the letter.
+// They stack with each other, the Cmd thumb and the Shift pinkies (e.g. Cmd + hold . + SYM 3).
+#define CTL_A  LCTL_T(KC_A)
+#define CTL_SC RCTL_T(KC_SCLN)
+#define ALT_X  LALT_T(KC_X)
+#define ALT_DT RALT_T(KC_DOT)
+
 // One-shot modifiers on the NAV home row: tap one, release NAV, then tap a letter
 // (e.g. NAV + D, then C = Ctrl+C). Held down, they work as normal modifiers.
 #define OS_GUI OSM(MOD_LGUI)
@@ -19,8 +26,8 @@ enum custom_keycodes { SIG_TOG = SAFE_RANGE };   // ADJUST + I: toggle iPad sign
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [BASE] = LAYOUT_split_3x5_3(
         KC_Q,         KC_W,    KC_E,    KC_R,    KC_T,         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,
-        KC_A,         KC_S,    KC_D,    KC_F,    KC_G,         KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN,
-        LSFT_T(KC_Z), KC_X,    KC_C,    KC_V,    KC_B,         KC_N,    KC_M,    KC_COMM, KC_DOT,  RSFT_T(KC_SLSH),
+        CTL_A,        KC_S,    KC_D,    KC_F,    KC_G,         KC_H,    KC_J,    KC_K,    KC_L,    CTL_SC,
+        LSFT_T(KC_Z), ALT_X,   KC_C,    KC_V,    KC_B,         KC_N,    KC_M,    KC_COMM, ALT_DT,  RSFT_T(KC_SLSH),
                                KC_LGUI, MO(SYM), KC_SPC,       KC_ENT,  MO(NAV), BSP_MS
     ),
     [SYM] = LAYOUT_split_3x5_3(
@@ -55,6 +62,38 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 // still types instead of jumping into the mouse layer.
 bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
     return keycode != BSP_MS;
+}
+
+// Chordal Hold: a Ctrl/Option letter only turns into a mod when the next key is on the other
+// hand (or you hold it past the tapping term), so rolls like "as" or "xc" keep typing letters.
+// Thumbs are exempt, so hold . then SYM still gives Option. The Shift pinkies keep their old
+// any-key behaviour.
+const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT_split_3x5_3(
+    'L', 'L', 'L', 'L', 'L',      'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L',      'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L',      'R', 'R', 'R', 'R', 'R',
+              '*', '*', '*',      '*', '*', '*'
+);
+
+bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record,
+                      uint16_t other_keycode, keyrecord_t *other_record) {
+    switch (tap_hold_keycode) {
+        case LSFT_T(KC_Z):
+        case RSFT_T(KC_SLSH):
+        case BSP_MS:
+            return true;
+    }
+    return get_chordal_hold_default(tap_hold_record, other_record);
+}
+
+// Flow Tap: while typing quickly (a letter within 150 ms of the previous one) the Ctrl/Option
+// letters always tap. Limited to those four keys so the Shift pinkies behave as before.
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+    switch (keycode) {
+        case CTL_A: case CTL_SC: case ALT_X: case ALT_DT:
+            return is_flow_tap_key(prev_keycode) ? FLOW_TAP_TERM : 0;
+    }
+    return 0;
 }
 
 layer_state_t layer_state_set_user(layer_state_t state) {

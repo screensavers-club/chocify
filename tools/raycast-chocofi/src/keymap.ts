@@ -12,8 +12,8 @@ const chars = (s: string) => [...s].map((c) => k(c.toUpperCase(), c));
 export const LAYERS: Record<string, Key[]> = {
   BASE: [
     ...chars("qwertyuiop"),
-    ...chars("asdfghjkl;"),
-    k("Z", "z", "hold ⇧"), ...chars("xcvbnm,."), k("/", "/", "hold ⇧"),
+    k("A", "a", "hold ⌃"), ...chars("sdfghjkl"), k(";", ";", "hold ⌃"),
+    k("Z", "z", "hold ⇧"), k("X", "x", "hold ⌥"), ...chars("cvbnm,"), k(".", ".", "hold ⌥"), k("/", "/", "hold ⇧"),
     k("⌘", "cmd"), k("SYM", "sym"), k("Space", "space"), k("Enter", "enter"), k("NAV", "nav"), k("⌫", "bksp", "hold: mouse"),
   ],
   SYM: [
@@ -49,7 +49,7 @@ export const LAYER_ORDER = ["BASE", "SYM", "NAV", "ADJUST", "MOUSE"];
 export const keyAt = (layer: string, i: number): Key => LAYERS[layer][i] ?? LAYERS.BASE[i];
 
 // Fixed keys used to build sequences
-export const POS = { cmdThumb: 30, sym: 31, nav: 34, mouse: 35, msShift: 20, msAlt: 21, msCtrl: 22, shiftZ: 20, shiftSlash: 29, osCmd: 10, osAlt: 11, osCtrl: 12, osShift: 13 };
+export const POS = { cmdThumb: 30, sym: 31, nav: 34, mouse: 35, msShift: 20, msAlt: 21, msCtrl: 22, shiftZ: 20, shiftSlash: 29, ctrlA: 10, ctrlSemi: 19, altX: 21, altDot: 28, osCmd: 10, osAlt: 11, osCtrl: 12, osShift: 13 };
 
 // Layout geometry (keyboard.json, x/y in key units) and thumb rotation
 export const GEO: [number, number][] = [
