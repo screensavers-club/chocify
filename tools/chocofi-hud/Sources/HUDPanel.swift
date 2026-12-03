@@ -36,22 +36,40 @@ final class HUDPanel: NSPanel {
 
     func show(_ state: BoardState, position: String) {
         board.state = state
-        let size = board.preferredSize
-        let screen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main
-        if let f = screen?.visibleFrame {
-            let margin: CGFloat = 24
-            let origin: NSPoint
-            switch position {
-            case "bottomRight": origin = NSPoint(x: f.maxX - size.width - margin, y: f.minY + margin)
-            case "topRight": origin = NSPoint(x: f.maxX - size.width - margin, y: f.maxY - size.height - margin)
-            default: origin = NSPoint(x: f.midX - size.width / 2, y: f.minY + margin * 2)
-            }
-            setFrame(NSRect(origin: origin, size: size), display: true)
-        }
+        place(position: position, keepIfClear: alphaValue > 0)
         board.needsDisplay = true
         orderFrontRegardless()
         invalidateShadow()
         NSAnimationContext.runAnimationGroup { $0.duration = 0.08; animator().alphaValue = 1 }
+    }
+
+    // Puts the panel at the preferred spot unless that covers the caret (or mouse), in which case
+    // it takes the first other spot that doesn't. While already showing it stays put until the
+    // caret actually runs under it, so it doesn't hop around as you type.
+    func place(position: String, keepIfClear: Bool) {
+        let size = board.preferredSize
+        let avoid = Avoid.target().insetBy(dx: -40, dy: -30)
+        let center = NSPoint(x: avoid.midX, y: avoid.midY)
+        let screen = NSScreen.screens.first { NSMouseInRect(center, $0.frame, false) }
+            ?? NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main
+        guard let f = screen?.visibleFrame else { return }
+        if keepIfClear, frame.size == size, f.contains(frame), !frame.intersects(avoid) { return }
+
+        let margin: CGFloat = 24
+        func rect(_ p: String) -> NSRect {
+            let x: CGFloat, y: CGFloat
+            switch p {
+            case "bottomRight", "topRight": x = f.maxX - size.width - margin
+            case "bottomLeft", "topLeft": x = f.minX + margin
+            default: x = f.midX - size.width / 2
+            }
+            y = p.hasPrefix("top") ? f.maxY - size.height - margin : f.minY + margin * (p == "bottomCenter" ? 2 : 1)
+            return NSRect(x: x, y: y, width: size.width, height: size.height)
+        }
+        let order = [position, "bottomCenter", "bottomRight", "topRight", "topCenter", "bottomLeft", "topLeft"]
+        let candidates = order.map(rect)
+        let pick = candidates.first { !$0.intersects(avoid) } ?? candidates[0]
+        if pick != frame { setFrame(pick, display: true) }
     }
 
     static func roundedMask(radius: CGFloat) -> NSImage {

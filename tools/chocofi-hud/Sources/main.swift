@@ -13,8 +13,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ note: Notification) {
         if SMAppService.mainApp.status != .enabled { try? SMAppService.mainApp.register() }
+        Avoid.requestAccess()
         link.onChange = { [weak self] s in self?.render(s) }
         link.start()
+        // while the panel is up, typing on a held layer doesn't change the HUD state, so keep
+        // checking that the caret hasn't run under the panel
+        let follow = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in
+            guard let self, self.panel.isVisible, self.panel.alphaValue > 0 else { return }
+            self.panel.place(position: self.position, keepIfClear: true)
+        }
+        RunLoop.main.add(follow, forMode: .common)
     }
 
     private func render(_ s: BoardState) {
