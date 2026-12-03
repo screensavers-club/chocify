@@ -4,7 +4,11 @@
 #include "raw_hid.h"
 
 enum layers { BASE, SYM, NAV, ADJUST, MOUSE };
-enum custom_keycodes { SIG_TOG = SAFE_RANGE };   // ADJUST + I: toggle iPad signal keys
+enum custom_keycodes {
+    SIG_TOG = SAFE_RANGE,   // ADJUST + I: toggle iPad signal keys
+    SHOT,                   // screenshot of the screen to the clipboard
+    AREA,                   // screenshot of a selected area to the clipboard
+};
 
 // Right dotted thumb: tap for Backspace, hold for the MOUSE layer
 #define BSP_MS LT(MOUSE, KC_BSPC)
@@ -42,8 +46,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,             KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,
                           _______, _______, _______,           _______, _______, _______
     ),
+    // E R T (under SYM 3 4 5) are screenshots: SHOT whole screen and AREA a selection, both to
+    // the clipboard (see process_record_user), then Cmd+Shift+5 for the toolbar with recording.
     [ADJUST] = LAYOUT_split_3x5_3(
-        QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,           XXXXXXX, XXXXXXX, SIG_TOG, XXXXXXX, QK_BOOT,
+        QK_BOOT, XXXXXXX, SHOT,    AREA,    LSG(KC_5),           XXXXXXX, XXXXXXX, SIG_TOG, XXXXXXX, QK_BOOT,
         KC_F11,  KC_F12,  XXXXXXX, XXXXXXX, XXXXXXX,           KC_MPRV, KC_VOLD, KC_VOLU, KC_MNXT, KC_MPLY,
         XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,           XXXXXXX, KC_MUTE, XXXXXXX, XXXXXXX, XXXXXXX,
                           _______, _______, _______,           _______, _______, _______
@@ -160,6 +166,15 @@ void raw_hid_receive(uint8_t *data, uint8_t length) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    // Mac: Ctrl+Shift+Cmd+3/4 copy the screenshot to the clipboard. iPadOS has no clipboard
+    // variant, so in iPad mode (signals_on) it sends Shift+Cmd+3/4 (save to Photos; 4 opens
+    // markup). Not detected_host_os(): it can report a Mac as iOS. The Mac HUD turns iPad mode off.
+    if ((keycode == SHOT || keycode == AREA) && record->event.pressed) {
+        uint8_t digit = keycode == SHOT ? KC_3 : KC_4;
+        if (signals_on) tap_code16(LSG(digit));
+        else tap_code16(C(S(G(digit))));
+        return false;
+    }
     if (keycode == SIG_TOG && record->event.pressed) {
         signals_on = !signals_on;
         signals_decided = true;
